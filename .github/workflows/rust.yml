@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, test-windows-hts-sys-patch]
   pull_request:
     branches: [master]
 
@@ -164,6 +164,39 @@ jobs:
       - name: Test
         run: |
           cargo test --release --all-features --verbose ${{ matrix.aux_args }}
+
+  Testing-Windows-MSYS2:
+    if: github.ref == 'refs/heads/test-windows-hts-sys-patch'
+    needs: Formatting
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Set up MSYS2 (mingw64)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-clang
+            mingw-w64-x86_64-rust
+            mingw-w64-x86_64-zlib
+            mingw-w64-x86_64-bzip2
+            mingw-w64-x86_64-xz
+            mingw-w64-x86_64-pkg-config
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-libsystre
+            make
+
+      - name: Test
+        run: cargo test --verbose
 #  Testing-OSX-MUSL-BigSur:
 #   needs: Formatting
 #   runs-on: macOS-11.0
