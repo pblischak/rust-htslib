@@ -135,9 +135,9 @@ impl Reader {
         let path = ffi::CString::new(path).unwrap();
         let c_str = ffi::CString::new("r").unwrap();
         let hts_file = unsafe { htslib::hts_open(path.as_ptr(), c_str.as_ptr()) };
-        let hts_format: u32 = unsafe {
+        let hts_format: htslib::htsExactFormat = unsafe {
             let file_format: *const hts_sys::htsFormat = htslib::hts_get_format(hts_file);
-            (*file_format).format as u32
+            (*file_format).format
         };
 
         let tbx = unsafe { htslib::tbx_index_load(path.as_ptr()) };
