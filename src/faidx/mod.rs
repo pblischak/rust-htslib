@@ -9,6 +9,7 @@
 
 use std::ffi;
 use std::path::Path;
+use std::slice;
 use url::Url;
 
 use crate::htslib;
@@ -103,8 +104,13 @@ impl Reader {
                 &mut len_out,               //len
             )
         };
-        let vec =
-            unsafe { Vec::from_raw_parts(ptr as *mut u8, len_out as usize, len_out as usize) };
+        // `ptr` was allocated by htslib's C allocator, not Rust's; copy it into a
+        // Rust-owned Vec and free the original with libc::free rather than handing
+        // it to Vec::from_raw_parts, which would free it with the wrong allocator
+        // (harmless when they coincide, but corrupts the heap when they don't, as
+        // on Windows/MinGW).
+        let vec = unsafe { slice::from_raw_parts(ptr as *const u8, len_out as usize) }.to_vec();
+        unsafe { libc::free(ptr as *mut libc::c_void) };
         Ok(vec)
     }
 
