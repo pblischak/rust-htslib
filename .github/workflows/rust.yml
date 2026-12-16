@@ -196,7 +196,7 @@ jobs:
             make
 
       - name: Test
-        run: cargo test --verbose
+        run: cargo test --verbose -- --test-threads=1
 #  Testing-OSX-MUSL-BigSur:
 #   needs: Formatting
 #   runs-on: macOS-11.0
