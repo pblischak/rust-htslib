@@ -1,0 +1,7 @@
+# Test fixtures must be checked out byte-for-byte identical on every
+# platform. htslib parses these as raw bytes (including the plain-text
+# SAM/VCF/FASTA ones, via sam_parse1 / vcf parsing / CRAM reference
+# MD5 checks), so any line-ending normalization (e.g. LF -> CRLF on a
+# Windows checkout with core.autocrlf=true) corrupts them and breaks
+# tests that depend on exact content or checksums.
+test/** -text
